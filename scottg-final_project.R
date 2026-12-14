@@ -13,30 +13,43 @@ dim(data)
 names(data)
 summary(data)
 
-# Step 6: contingency table of two qualitative variables
-table(dataclass_year, data$residence)
 
-# Step 7: chi-squared test on the contingency table
-chisq.test(table(dataclass_year, data$residence))
+
+# Descriptive Statistics
 mean(data$hurricanes, na.rm = TRUE)
 sd(data$hurricanes, na.rm = TRUE)
 min(data$hurricanes, na.rm = TRUE)
 max(data$hurricanes, na.rm = TRUE)
+
 mean(data$hurricane_damage_cost, na.rm = TRUE)
 sd(data$hurricane_damage_cost, na.rm = TRUE)
 min(data$hurricane_damage_cost, na.rm = TRUE)
 max(data$hurricane_damage_cost, na.rm = TRUE)
+# Check complete cases
 sum(complete.cases(data$hurricanes, data$hurricane_damage_cost))
 
-# linear regression
-linear_relationship <- lm(hurricanes ~ hurricane_damage_cost, data = data)
+# Linear regression
+linear_relationship <- lm(hurricane_damage_cost ~ hurricanes, data = data)
 summary(linear_relationship)
 
-# scatter plot 
-plot(data$hurricane_damage_cost, data$hurricanes,
-xlab = "hurricane damage cost")
-ylab = "number of hurricanes"
-main = "hurricane damage cost vs. number of hurricanes"
+# Scatter plot 
+plot(data$hurricanes, data$hurricane_damage_cost,
+     xlab = "Number of Hurricanes",
+     ylab = "Hurricane Damage Cost",
+     main = "Hurricane Damage Cost vs. Number of Hurricanes")
 
-# regression line
+# Regression line
 abline(linear_relationship, col = "red")
+
+# Residual plot
+hist(linear_relationship$residuals)
+plot(linear_relationship$fitted.values, linear_relationship$residuals,
+     xlab = "Fitted Values",
+     ylab = "Residuals",
+     main = "Residual Plot")
+abline(h = 0, col = "red")
+
+# Spearman correlation to account for skewed damage costs and outliers
+cor.test(data$hurricanes, data$hurricane_damage_cost,
+         method = "spearman",
+         use = "complete.obs")
